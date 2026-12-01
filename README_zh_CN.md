@@ -1,5 +1,7 @@
 # 页内查找（In-Page Find）
 
+[English](README.md) · [日本語](README_ja_JP.md) · [한국어](README_ko_KR.md)
+
 一款 **Linear 风格**、参考 **VS Code** 交互体验的思源笔记页内查找与全部替换插件。
 
 专注于解决现有页内查找方案的三个常见痛点：**长文档搜不全、折叠块找不到、全部替换不可靠**。

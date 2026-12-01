@@ -1,0 +1,23 @@
+{
+  "openFind": "페이지 내 찾기",
+  "openReplace": "페이지 내 찾기 및 바꾸기",
+  "findPlaceholder": "찾기...",
+  "replacePlaceholder": "바꿀 내용...",
+  "matchCase": "대/소문자 구분 (Alt+C)",
+  "wholeWord": "단어 단위로 일치 (Alt+W)",
+  "prevMatch": "이전 항목 (Shift+Enter)",
+  "nextMatch": "다음 항목 (Enter)",
+  "close": "닫기 (Esc)",
+  "toggleReplace": "바꾸기 펼치기/접기",
+  "replaceAll": "모두 바꾸기",
+  "replaceAllTitle": "모두 바꾸기 (Cmd/Ctrl+Enter)",
+  "noResults": "결과 없음",
+  "searching": "검색 중...",
+  "replacing": "바꾸는 중...",
+  "replacedCount": "{count}개 바꿈",
+  "replacedPartial": "{replaced}개 바꿈, {remaining}개 남음",
+  "sameReplacement": "바꿀 내용이 검색어와 같습니다",
+  "replaceFailed": "바꾸기 실패: {msg}",
+  "noMatchesToReplace": "바꿀 항목이 없습니다",
+  "unfoldedHint": "접힌 블록을 펼쳤습니다"
+}

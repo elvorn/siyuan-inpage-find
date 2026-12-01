@@ -1,6 +1,6 @@
 {
   "name": "siyuan-inpage-find",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Linear-style in-page find and replace-all plugin for SiYuan Note with full long-document and folded-block support.",
   "author": "elvorn",

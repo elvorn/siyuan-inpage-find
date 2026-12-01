@@ -8,6 +8,8 @@ export default defineConfig({
       targets: [
         { src: "./README.md", dest: "./" },
         { src: "./README_zh_CN.md", dest: "./" },
+        { src: "./README_ja_JP.md", dest: "./" },
+        { src: "./README_ko_KR.md", dest: "./" },
         { src: "./LICENSE", dest: "./" },
         { src: "./plugin.json", dest: "./" },
         { src: "./icon.png", dest: "./" },

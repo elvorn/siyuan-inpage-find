@@ -1,0 +1,23 @@
+{
+  "openFind": "ページ内検索",
+  "openReplace": "ページ内検索と置換",
+  "findPlaceholder": "検索...",
+  "replacePlaceholder": "置換後の文字列...",
+  "matchCase": "大文字と小文字を区別 (Alt+C)",
+  "wholeWord": "単語単位で検索 (Alt+W)",
+  "prevMatch": "前を検索 (Shift+Enter)",
+  "nextMatch": "次を検索 (Enter)",
+  "close": "閉じる (Esc)",
+  "toggleReplace": "置換欄を切り替え",
+  "replaceAll": "すべて置換",
+  "replaceAllTitle": "すべて置換 (Cmd/Ctrl+Enter)",
+  "noResults": "一致なし",
+  "searching": "検索中...",
+  "replacing": "置換中...",
+  "replacedCount": "{count} 件を置換しました",
+  "replacedPartial": "{replaced} 件を置換、{remaining} 件が未置換",
+  "sameReplacement": "置換後の文字列が検索語と同じです",
+  "replaceFailed": "置換に失敗しました：{msg}",
+  "noMatchesToReplace": "置換対象が見つかりません",
+  "unfoldedHint": "折りたたみを展開しました"
+}

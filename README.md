@@ -2,7 +2,7 @@
 
 A **Linear-style**, **VS Code-inspired** in-page find and replace-all plugin for SiYuan Note.
 
-*Localization: [简体中文](README_zh_CN.md)*
+*Localizations: [简体中文](README_zh_CN.md) · [日本語](README_ja_JP.md) · [한국어](README_ko_KR.md)*
 
 Built to fix the three biggest frustrations with existing in-page search plugins: **missed matches in dynamically loaded long documents, hidden matches inside folded blocks, and unreliable replace-all behavior**.
 

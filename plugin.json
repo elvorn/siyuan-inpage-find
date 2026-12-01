@@ -2,7 +2,7 @@
   "name": "siyuan-inpage-find",
   "author": "elvorn",
   "url": "https://github.com/elvorn/siyuan-inpage-find",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "minAppVersion": "3.7.0",
   "backends": [
     "all"
@@ -19,17 +19,23 @@
   "displayName": {
     "default": "In-Page Find",
     "en_US": "In-Page Find",
-    "zh_CN": "页内查找"
+    "zh_CN": "页内查找",
+    "ja_JP": "ページ内検索",
+    "ko_KR": "페이지 내 찾기"
   },
   "description": {
     "default": "Linear-style VS Code in-page find and replace all with full long-document and folded-block support.",
     "en_US": "Linear-style VS Code in-page find and replace all with full long-document and folded-block support.",
-    "zh_CN": "Linear 风格的思源页内查找与全部替换：完整覆盖长文档动态加载块与折叠块，无侵入高亮，内核原子替换。"
+    "zh_CN": "Linear 风格的思源页内查找与全部替换：完整覆盖长文档动态加载块与折叠块，无侵入高亮，内核原子替换。",
+    "ja_JP": "Linear スタイルのページ内検索・一括置換プラグイン：長文ドキュメントの動的読み込みブロックや折りたたみブロックも漏れなく検索し、DOM 非破壊ハイライトとカーネル原子的置換に対応。",
+    "ko_KR": "Linear 스타일의 페이지 내 찾기 및 모두 바꾸기 플러그인: 긴 문서의 동적 로딩 블록과 접힌 블록까지 완벽히 검색하고, DOM 비침습 하이라이트와 커널 원자적 바꾸기를 지원합니다."
   },
   "readme": {
     "default": "README.md",
     "en_US": "README.md",
-    "zh_CN": "README_zh_CN.md"
+    "zh_CN": "README_zh_CN.md",
+    "ja_JP": "README_ja_JP.md",
+    "ko_KR": "README_ko_KR.md"
   },
   "keywords": [
     "find",
@@ -38,6 +44,8 @@
     "linear",
     "vscode",
     "in-page",
-    "页内查找"
+    "页内查找",
+    "ページ内検索",
+    "페이지 내 찾기"
   ]
 }
