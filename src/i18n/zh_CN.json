@@ -1,0 +1,23 @@
+{
+  "openFind": "页内查找",
+  "openReplace": "页内查找与替换",
+  "findPlaceholder": "查找...",
+  "replacePlaceholder": "替换为...",
+  "matchCase": "区分大小写 (Alt+C)",
+  "wholeWord": "全词匹配 (Alt+W)",
+  "prevMatch": "上一个 (Shift+Enter)",
+  "nextMatch": "下一个 (Enter)",
+  "close": "关闭 (Esc)",
+  "toggleReplace": "展开/收起替换",
+  "replaceAll": "全部替换",
+  "replaceAllTitle": "全部替换 (Cmd/Ctrl+Enter)",
+  "noResults": "无结果",
+  "searching": "搜索中...",
+  "replacing": "替换中...",
+  "replacedCount": "已替换 {count} 处",
+  "replacedPartial": "已替换 {replaced} 处，剩余 {remaining} 处未替换",
+  "sameReplacement": "替换内容与查找词相同",
+  "replaceFailed": "替换失败：{msg}",
+  "noMatchesToReplace": "当前文档无可替换项",
+  "unfoldedHint": "已展开折叠块"
+}

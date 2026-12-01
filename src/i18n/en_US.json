@@ -1,0 +1,23 @@
+{
+  "openFind": "In-Page Find",
+  "openReplace": "In-Page Find & Replace",
+  "findPlaceholder": "Find...",
+  "replacePlaceholder": "Replace with...",
+  "matchCase": "Match Case (Alt+C)",
+  "wholeWord": "Match Whole Word (Alt+W)",
+  "prevMatch": "Previous (Shift+Enter)",
+  "nextMatch": "Next (Enter)",
+  "close": "Close (Esc)",
+  "toggleReplace": "Toggle Replace",
+  "replaceAll": "Replace All",
+  "replaceAllTitle": "Replace All (Cmd/Ctrl+Enter)",
+  "noResults": "No results",
+  "searching": "Searching...",
+  "replacing": "Replacing...",
+  "replacedCount": "Replaced {count}",
+  "replacedPartial": "Replaced {replaced}, {remaining} left",
+  "sameReplacement": "Replacement matches query",
+  "replaceFailed": "Replace failed: {msg}",
+  "noMatchesToReplace": "No matches to replace",
+  "unfoldedHint": "Unfolded block"
+}

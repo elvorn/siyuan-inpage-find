@@ -1,0 +1,28 @@
+{
+  "name": "siyuan-inpage-find",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Linear-style in-page find and replace-all plugin for SiYuan Note with full long-document and folded-block support.",
+  "author": "elvorn",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/elvorn/siyuan-inpage-find.git"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "prebuild": "rm -rf dist",
+    "build": "cross-env NODE_ENV=production vite build",
+    "package": "pnpm build && rm -f package.zip && (cd dist && zip -qr ../package.zip . -x \"*.map\")",
+    "icon": "node tools/render-icon.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.14",
+    "cross-env": "^7.0.3",
+    "siyuan": "1.1.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.3",
+    "vite-plugin-static-copy": "^2.3.0"
+  }
+}
