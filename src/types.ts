@@ -8,6 +8,7 @@ export interface DocBlockEntry {
     type: string;
     text: string;
     foldedAncestors: string[];
+    embedBlockId?: string;
 }
 
 export interface TextMatchSpan {
@@ -23,6 +24,7 @@ export interface SearchMatch {
     startOffset: number;
     endOffset: number;
     foldedAncestors: string[];
+    embedBlockId?: string;
 }
 
 export interface SyAstNode {

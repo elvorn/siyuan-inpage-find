@@ -22,7 +22,7 @@ const SKIP_SELECTOR = [
     ".protyle-linenumber__rows",
     ".protyle-gutters",
     ".hljs-ln-numbers",
-    ".protyle-wysiwyg__embed",
+    ".protyle-breadcrumb",
     ".fn__none",
     "style",
     "script",
@@ -55,11 +55,42 @@ export function isInsideEmbed(el: Element, root: Element): boolean {
     return false;
 }
 
+export function getEnclosingEmbedBlockId(el: Element, root: Element): string | null {
+    let seenEmbedWrapper = false;
+    let cur: Element | null = el;
+    while (cur && cur !== root) {
+        if (cur.classList?.contains("protyle-wysiwyg__embed")) {
+            seenEmbedWrapper = true;
+        } else if (seenEmbedWrapper && cur.getAttribute("data-type") === "NodeBlockQueryEmbed") {
+            return cur.getAttribute("data-node-id") || null;
+        }
+        cur = cur.parentElement;
+    }
+    return null;
+}
+
+function escapeAttrValue(val: string): string {
+    return typeof CSS !== "undefined" && typeof CSS.escape === "function"
+        ? CSS.escape(val)
+        : val.replace(/"/g, '\\"');
+}
+
 export function findRenderedBlockElement(
     wysiwygEl: HTMLElement,
     blockId: string,
+    embedBlockId?: string,
 ): HTMLElement | null {
-    const escaped = typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(blockId) : blockId.replace(/"/g, "\\\"");
+    const escaped = escapeAttrValue(blockId);
+    if (embedBlockId) {
+        const escapedEmbed = escapeAttrValue(embedBlockId);
+        const embedEl = wysiwygEl.querySelector<HTMLElement>(
+            `[data-node-id="${escapedEmbed}"][data-type="NodeBlockQueryEmbed"]`,
+        );
+        if (!embedEl) {
+            return null;
+        }
+        return embedEl.querySelector<HTMLElement>(`.protyle-wysiwyg__embed [data-node-id="${escaped}"]`);
+    }
     const candidates = wysiwygEl.querySelectorAll<HTMLElement>(`[data-node-id="${escaped}"]`);
     for (const el of Array.from(candidates)) {
         if (!isInsideEmbed(el, wysiwygEl)) {
@@ -197,11 +228,13 @@ export class DocumentHighlighter {
             if (!LEAF_DATA_TYPES.has(nodeType)) {
                 continue;
             }
-            if (isInsideEmbed(el, wysiwygEl)) {
-                continue;
-            }
+            const elEmbedId = getEnclosingEmbedBlockId(el, wysiwygEl);
             const nodeId = el.getAttribute("data-node-id") || "";
-            const isCurrentBlock = Boolean(currentMatch && nodeId === currentMatch.blockId);
+            const isCurrentBlock = Boolean(
+                currentMatch &&
+                nodeId === currentMatch.blockId &&
+                (elEmbedId ?? undefined) === (currentMatch.embedBlockId ?? undefined),
+            );
             if (isCurrentBlock) {
                 activeBlockEl = el;
             }
@@ -216,7 +249,7 @@ export class DocumentHighlighter {
         }
 
         if (!activeBlockEl && currentMatch) {
-            activeBlockEl = findRenderedBlockElement(wysiwygEl, currentMatch.blockId);
+            activeBlockEl = findRenderedBlockElement(wysiwygEl, currentMatch.blockId, currentMatch.embedBlockId);
         }
 
         const registry = getCssHighlights();

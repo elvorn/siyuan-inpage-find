@@ -70,6 +70,7 @@ export function searchDocumentBlocks(
                 startOffset: spans[i].start,
                 endOffset: spans[i].end,
                 foldedAncestors: block.foldedAncestors,
+                ...(block.embedBlockId ? { embedBlockId: block.embedBlockId } : {}),
             });
         }
     }

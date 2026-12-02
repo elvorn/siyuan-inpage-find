@@ -55,16 +55,17 @@ async function waitForBlockElement(
     blockId: string,
     timeoutMs: number,
     waitMs: (ms: number) => Promise<void>,
+    embedBlockId?: string,
 ): Promise<HTMLElement | null> {
     const deadline = Date.now() + timeoutMs;
     while (Date.now() <= deadline) {
-        const el = findRenderedBlockElement(wysiwygEl, blockId);
+        const el = findRenderedBlockElement(wysiwygEl, blockId, embedBlockId);
         if (el && isBlockVisibleInDom(el)) {
             return el;
         }
         await waitMs(40);
     }
-    return findRenderedBlockElement(wysiwygEl, blockId);
+    return findRenderedBlockElement(wysiwygEl, blockId, embedBlockId);
 }
 
 export async function ensureMatchVisible(
@@ -76,7 +77,7 @@ export async function ensureMatchVisible(
     const timeoutMs = deps.waitForBlockTimeoutMs ?? 2400;
 
     // 1. Unfold folded ancestors (AST-discovered + live DOM folded ancestors) outermost -> innermost
-    const domFolded = collectFoldedDomAncestors(wysiwygEl, match.blockId);
+    const domFolded = collectFoldedDomAncestors(wysiwygEl, match.embedBlockId ?? match.blockId);
     const toUnfold = Array.from(new Set([...match.foldedAncestors, ...domFolded]));
     const unfoldedIds: string[] = [];
 
@@ -96,13 +97,13 @@ export async function ensureMatchVisible(
     }
 
     // 2. Check if target block is already rendered and visible
-    let blockEl = findRenderedBlockElement(wysiwygEl, match.blockId);
+    let blockEl = findRenderedBlockElement(wysiwygEl, match.blockId, match.embedBlockId);
     let loadedViaContext = false;
 
     if (!blockEl || !isBlockVisibleInDom(blockEl)) {
         loadedViaContext = true;
-        await deps.openBlockContext(match.blockId);
-        blockEl = await waitForBlockElement(wysiwygEl, match.blockId, timeoutMs, waitMs);
+        await deps.openBlockContext(match.embedBlockId ?? match.blockId);
+        blockEl = await waitForBlockElement(wysiwygEl, match.blockId, timeoutMs, waitMs, match.embedBlockId);
     }
 
     return {

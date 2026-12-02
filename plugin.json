@@ -2,7 +2,7 @@
   "name": "siyuan-inpage-find",
   "author": "elvorn",
   "url": "https://github.com/elvorn/siyuan-inpage-find",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "minAppVersion": "3.7.0",
   "backends": [
     "all"

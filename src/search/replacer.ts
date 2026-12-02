@@ -92,6 +92,7 @@ export async function executeReplaceAll(
     const goPattern = buildGoRegexForKeyword(query, options);
     const goReplacement = escapeGoReplacement(replacement);
 
+    const hasEmbedMatches = beforeMatches.some((m) => Boolean(m.embedBlockId));
     const docScopePath = deps.notebookId && deps.docPath
         ? `${deps.notebookId}${deps.docPath.startsWith("/") ? deps.docPath : `/${deps.docPath}`}`
         : "";
@@ -100,7 +101,7 @@ export async function executeReplaceAll(
         r: goReplacement,
         method: 3,
         ids: uniqueIds,
-        paths: docScopePath ? [docScopePath] : [],
+        paths: !hasEmbedMatches && docScopePath ? [docScopePath] : [],
         replaceTypes: { ...BODY_REPLACE_TYPES },
     };
 

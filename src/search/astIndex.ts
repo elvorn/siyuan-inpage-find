@@ -12,7 +12,6 @@ const LEAF_BLOCK_TYPES = new Set<string>([
 
 const SKIP_BLOCK_TYPES = new Set<string>([
     "NodeKramdownBlockIAL",
-    "NodeBlockQueryEmbed",
     "NodeThematicBreak",
     "NodeIFrame",
     "NodeWidget",
@@ -22,6 +21,28 @@ const SKIP_BLOCK_TYPES = new Set<string>([
 ]);
 
 const ZWSP_RE = /\u200b/g;
+
+export interface EmbedBlockRef {
+    embedBlockId: string;
+    stmt: string;
+    headingMode: number;
+    foldedAncestors: string[];
+}
+
+export type DocIndexItem =
+    | { kind: "block"; entry: DocBlockEntry }
+    | { kind: "embed"; embed: EmbedBlockRef };
+
+function extractEmbedScript(node: SyAstNode): string {
+    if (node.Children) {
+        for (const child of node.Children) {
+            if (child.Type === "NodeBlockQueryEmbedScript" && typeof child.Data === "string") {
+                return child.Data.trim();
+            }
+        }
+    }
+    return "";
+}
 
 export function decodeHtmlEntities(input: string): string {
     if (!input || !input.includes("&")) {
@@ -159,11 +180,11 @@ function getZoomScopeNodes(docRoot: SyAstNode, zoomBlockId: string): SyAstNode[]
     return [target];
 }
 
-export function extractDocBlocks(
+export function extractDocItems(
     docRoot: SyAstNode,
     options?: { zoomBlockId?: string },
-): DocBlockEntry[] {
-    const entries: DocBlockEntry[] = [];
+): DocIndexItem[] {
+    const items: DocIndexItem[] = [];
 
     const walkChildren = (
         children: SyAstNode[] | undefined,
@@ -207,11 +228,14 @@ export function extractDocBlocks(
                     ...headingFoldStack.map((h) => h.id),
                 ];
                 if (node.ID) {
-                    entries.push({
-                        id: node.ID,
-                        type: node.Type,
-                        text: extractBlockText(node),
-                        foldedAncestors,
+                    items.push({
+                        kind: "block",
+                        entry: {
+                            id: node.ID,
+                            type: node.Type,
+                            text: extractBlockText(node),
+                            foldedAncestors,
+                        },
                     });
                 }
                 if (node.Properties?.fold === "1" && node.ID) {
@@ -225,13 +249,35 @@ export function extractDocBlocks(
                 ...headingFoldStack.map((h) => h.id),
             ];
 
+            if (node.Type === "NodeBlockQueryEmbed") {
+                if (node.ID) {
+                    const headingMode = Number.parseInt(
+                        node.Properties?.["custom-sy-embed-heading-mode"] || "0",
+                        10,
+                    ) || 0;
+                    items.push({
+                        kind: "embed",
+                        embed: {
+                            embedBlockId: node.ID,
+                            stmt: extractEmbedScript(node),
+                            headingMode,
+                            foldedAncestors,
+                        },
+                    });
+                }
+                continue;
+            }
+
             if (LEAF_BLOCK_TYPES.has(node.Type)) {
                 if (node.ID) {
-                    entries.push({
-                        id: node.ID,
-                        type: node.Type,
-                        text: extractBlockText(node),
-                        foldedAncestors,
+                    items.push({
+                        kind: "block",
+                        entry: {
+                            id: node.ID,
+                            type: node.Type,
+                            text: extractBlockText(node),
+                            foldedAncestors,
+                        },
                     });
                 }
                 continue;
@@ -258,12 +304,21 @@ export function extractDocBlocks(
         const scoped = getZoomScopeNodes(docRoot, zoomId);
         if (scoped) {
             walkChildren(scoped, []);
-            return entries;
+            return items;
         }
     }
 
     walkChildren(docRoot.Children, []);
-    return entries;
+    return items;
+}
+
+export function extractDocBlocks(
+    docRoot: SyAstNode,
+    options?: { zoomBlockId?: string },
+): DocBlockEntry[] {
+    return extractDocItems(docRoot, options)
+        .filter((item): item is { kind: "block"; entry: DocBlockEntry } => item.kind === "block")
+        .map((item) => item.entry);
 }
 
 export function stripHtmlToText(html: string): string {
@@ -272,13 +327,171 @@ export function stripHtmlToText(html: string): string {
     }
     if (typeof DOMParser !== "undefined") {
         const doc = new DOMParser().parseFromString(html, "text/html");
-        doc.querySelectorAll(".protyle-action, .protyle-attr, .protyle-icons, .protyle-linenumber__rows, style, script").forEach((el) => el.remove());
+        doc.querySelectorAll(".protyle-action, .protyle-attr, .protyle-icons, .protyle-linenumber__rows, .protyle-breadcrumb, style, script").forEach((el) => el.remove());
         return (doc.body.textContent || "").replace(ZWSP_RE, "");
     }
     return decodeHtmlEntities(html.replace(/<[^>]+>/g, "")).replace(ZWSP_RE, "");
 }
 
+
+export function extractLeafBlocksFromEmbedHtml(
+    html: string,
+    embedBlockId: string,
+    foldedAncestors: string[],
+    seenIds?: Set<string>,
+): DocBlockEntry[] {
+    if (!html) {
+        return [];
+    }
+    const seen = seenIds ?? new Set<string>();
+    const results: DocBlockEntry[] = [];
+
+    if (typeof DOMParser !== "undefined") {
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const candidates = doc.querySelectorAll<HTMLElement>("[data-node-id][data-type]");
+        for (const el of Array.from(candidates)) {
+            const blockType = el.getAttribute("data-type") || "";
+            if (!LEAF_BLOCK_TYPES.has(blockType)) {
+                continue;
+            }
+            const id = el.getAttribute("data-node-id") || "";
+            if (!id || seen.has(id)) {
+                continue;
+            }
+            seen.add(id);
+            const clone = el.cloneNode(true) as HTMLElement;
+            clone
+                .querySelectorAll(".protyle-action, .protyle-attr, .protyle-icons, .protyle-linenumber__rows, .protyle-breadcrumb, style, script")
+                .forEach((n) => n.remove());
+            const text = (clone.textContent || "").replace(ZWSP_RE, "");
+            results.push({
+                id,
+                type: blockType,
+                text,
+                foldedAncestors: [...foldedAncestors],
+                embedBlockId,
+            });
+        }
+        return results;
+    }
+
+    // Lightweight fallback for non-DOM environments (e.g. Node unit tests)
+    const leafRe = /<div\b[^>]*\bdata-node-id="([^"]+)"[^>]*\bdata-type="([^"]+)"[^>]*>([\s\S]*?)<\/div>/g;
+    let m: RegExpExecArray | null;
+    while ((m = leafRe.exec(html)) !== null) {
+        const id = m[1];
+        const blockType = m[2];
+        if (!LEAF_BLOCK_TYPES.has(blockType) || !id || seen.has(id)) {
+            continue;
+        }
+        seen.add(id);
+        results.push({
+            id,
+            type: blockType,
+            text: stripHtmlToText(m[3]),
+            foldedAncestors: [...foldedAncestors],
+            embedBlockId,
+        });
+    }
+    return results;
+}
+
+export function extractLeafBlocksFromEmbedDom(
+    wysiwygEl: HTMLElement | null | undefined,
+    embedBlockId: string,
+    foldedAncestors: string[],
+): DocBlockEntry[] {
+    if (!wysiwygEl) {
+        return [];
+    }
+    const escaped =
+        typeof CSS !== "undefined" && typeof CSS.escape === "function"
+            ? CSS.escape(embedBlockId)
+            : embedBlockId.replace(/"/g, '\\"');
+    const embedEl = wysiwygEl.querySelector<HTMLElement>(
+        `[data-node-id="${escaped}"][data-type="NodeBlockQueryEmbed"]`,
+    );
+    if (!embedEl) {
+        return [];
+    }
+    const seen = new Set<string>();
+    const results: DocBlockEntry[] = [];
+    const candidates = embedEl.querySelectorAll<HTMLElement>(
+        ".protyle-wysiwyg__embed [data-node-id][data-type]",
+    );
+    for (const el of Array.from(candidates)) {
+        const blockType = el.getAttribute("data-type") || "";
+        if (!LEAF_BLOCK_TYPES.has(blockType)) {
+            continue;
+        }
+        const id = el.getAttribute("data-node-id") || "";
+        if (!id || seen.has(id)) {
+            continue;
+        }
+        seen.add(id);
+        const clone = el.cloneNode(true) as HTMLElement;
+        clone
+            .querySelectorAll(".protyle-action, .protyle-attr, .protyle-icons, .protyle-linenumber__rows, .protyle-breadcrumb, style, script")
+            .forEach((n) => n.remove());
+        const text = (clone.textContent || "").replace(ZWSP_RE, "");
+        results.push({
+            id,
+            type: blockType,
+            text,
+            foldedAncestors: [...foldedAncestors],
+            embedBlockId,
+        });
+    }
+    return results;
+}
+
+async function resolveEmbedBlocks(
+    embed: EmbedBlockRef,
+    rootId: string,
+    post: KernelPostFn,
+    wysiwygEl?: HTMLElement | null,
+): Promise<DocBlockEntry[]> {
+    const stmt = embed.stmt.trim();
+    const isJsEmbed = stmt.startsWith("//!js");
+    if (stmt && !isJsEmbed) {
+        try {
+            const res = await post("/api/search/searchEmbedBlock", {
+                embedBlockID: embed.embedBlockId,
+                stmt,
+                headingMode: embed.headingMode,
+                excludeIDs: [rootId, embed.embedBlockId],
+                breadcrumb: false,
+            });
+            const data = res.data as { blocks?: Array<{ block?: { id?: string; content?: string } }> } | null;
+            if (res.code === 0 && data && Array.isArray(data.blocks)) {
+                const seen = new Set<string>();
+                const out: DocBlockEntry[] = [];
+                for (const item of data.blocks) {
+                    const html = item?.block?.content;
+                    if (typeof html === "string" && html) {
+                        out.push(
+                            ...extractLeafBlocksFromEmbedHtml(
+                                html,
+                                embed.embedBlockId,
+                                embed.foldedAncestors,
+                                seen,
+                            ),
+                        );
+                    }
+                }
+                if (out.length > 0) {
+                    return out;
+                }
+            }
+        } catch {
+            // Fall through to rendered DOM fallback
+        }
+    }
+    return extractLeafBlocksFromEmbedDom(wysiwygEl, embed.embedBlockId, embed.foldedAncestors);
+}
+
 export async function loadDocumentBlocks(params: {
+    wysiwygEl?: HTMLElement | null;
     rootId: string;
     notebookId: string;
     docPath: string;
@@ -286,7 +499,7 @@ export async function loadDocumentBlocks(params: {
     post: KernelPostFn;
     getFile: KernelRawFileFn;
 }): Promise<DocBlockEntry[]> {
-    const { rootId, notebookId, docPath, zoomBlockId, post, getFile } = params;
+    const { rootId, notebookId, docPath, zoomBlockId, post, getFile, wysiwygEl } = params;
 
     if (notebookId && docPath) {
         const fullPath = docPath.startsWith("/data/")
@@ -296,7 +509,17 @@ export async function loadDocumentBlocks(params: {
             const raw = await getFile(fullPath);
             const ast = typeof raw === "string" ? (JSON.parse(raw) as SyAstNode) : (raw as SyAstNode);
             if (ast && ast.Type === "NodeDocument" && Array.isArray(ast.Children)) {
-                return extractDocBlocks(ast, { zoomBlockId });
+                const items = extractDocItems(ast, { zoomBlockId });
+                const entries: DocBlockEntry[] = [];
+                for (const item of items) {
+                    if (item.kind === "block") {
+                        entries.push(item.entry);
+                    } else {
+                        const embedEntries = await resolveEmbedBlocks(item.embed, rootId, post, wysiwygEl);
+                        entries.push(...embedEntries);
+                    }
+                }
+                return entries;
             }
         } catch {
             // Fall through to kernel block-order + DOM fallback (e.g. encrypted notebook)

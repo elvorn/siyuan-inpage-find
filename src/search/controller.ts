@@ -159,6 +159,7 @@ export class FindController {
                 const same = matches.findIndex(
                     (m) =>
                         m.blockId === prevMatch.blockId &&
+                        m.embedBlockId === prevMatch.embedBlockId &&
                         m.matchIndexInBlock === prevMatch.matchIndexInBlock,
                 );
                 nextIndex = same >= 0 ? same : Math.min(this.state.currentIndex, matches.length - 1);
@@ -347,6 +348,7 @@ export class FindController {
             zoomBlockId: protyle.zoomBlockId,
             post: this.deps.post,
             getFile: this.deps.getFile,
+            wysiwygEl: protyle.wysiwygEl,
         });
     }
 
