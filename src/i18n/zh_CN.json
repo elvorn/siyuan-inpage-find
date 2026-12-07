@@ -21,6 +21,6 @@
   "noMatchesToReplace": "当前文档无可替换项",
   "unfoldedHint": "已展开折叠块",
   "guideTitle": "页内查找 · 使用提示",
-  "guideBody": "本插件无顶栏图标。点击文档编辑区后，按 {findKey} 查找，按 {replaceKey} 替换，可在「设置 → 快捷键」自定义。",
+  "guideBody": "无 UI 设计。点击文档编辑区后，按 {findKey} 查找，按 {replaceKey} 替换，可在「设置 → 快捷键」自定义。",
   "guideConfirm": "我知道了"
 }

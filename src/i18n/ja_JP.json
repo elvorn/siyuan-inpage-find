@@ -21,6 +21,6 @@
   "noMatchesToReplace": "置換対象が見つかりません",
   "unfoldedHint": "折りたたみを展開しました",
   "guideTitle": "ページ内検索 · クイックガイド",
-  "guideBody": "ツールバーアイコンはありません。編集エリア内で {findKey} で検索、{replaceKey} で置換できます（設定で変更可）。",
+  "guideBody": "UIレス設計です。編集エリア内で {findKey} で検索、{replaceKey} で置換できます（設定で変更可）。",
   "guideConfirm": "わかりました"
 }

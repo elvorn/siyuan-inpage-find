@@ -52,7 +52,7 @@ function buildInstallGuideLabels(i18n: Record<string, string>): InstallGuideLabe
         title: t("guideTitle", "In-Page Find — Quick Start"),
         bodyTemplate: t(
             "guideBody",
-            "No toolbar icon—click inside a note and press {findKey} to find or {replaceKey} to replace.",
+            "Zero-UI design—click inside a note and press {findKey} to find or {replaceKey} to replace.",
         ),
         confirm: t("guideConfirm", "Got it"),
     };

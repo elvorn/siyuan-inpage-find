@@ -21,6 +21,6 @@
   "noMatchesToReplace": "바꿀 항목이 없습니다",
   "unfoldedHint": "접힌 블록을 펼쳤습니다",
   "guideTitle": "페이지 내 찾기 · 사용 안내",
-  "guideBody": "상단 아이콘은 없습니다. 편집 영역에서 {findKey}로 찾기, {replaceKey}로 바꾸기를 열 수 있습니다.",
+  "guideBody": "UI 없는 설계입니다. 편집 영역에서 {findKey}로 찾기, {replaceKey}로 바꾸기를 열 수 있습니다.",
   "guideConfirm": "확인했습니다"
 }
