@@ -1,4 +1,5 @@
 import {
+    Dialog,
     Plugin,
     fetchSyncPost,
     getAllEditor,
@@ -9,6 +10,13 @@ import {
 import "./style.css";
 import { FindController, type ActiveProtyleAdapter } from "./search/controller.ts";
 import { FindBar, type FindBarLabels } from "./ui/FindBar.ts";
+import {
+    INSTALL_GUIDE_STORAGE,
+    INSTALL_GUIDE_VERSION,
+    InstallGuideModal,
+    shouldShowInstallGuide,
+    type InstallGuideLabels,
+} from "./ui/InstallGuideDialog.ts";
 import type { KernelApiResponse } from "./types.ts";
 
 const IS_MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent);
@@ -35,6 +43,18 @@ function buildLabels(i18n: Record<string, string>): FindBarLabels {
         replaceFailed: t("replaceFailed", "Replace failed: {msg}"),
         noMatchesToReplace: t("noMatchesToReplace", "No matches to replace"),
         unfoldedHint: t("unfoldedHint", "Unfolded block"),
+    };
+}
+
+function buildInstallGuideLabels(i18n: Record<string, string>): InstallGuideLabels {
+    const t = (key: string, fallback: string) => i18n[key] || fallback;
+    return {
+        title: t("guideTitle", "In-Page Find — Quick Start"),
+        bodyTemplate: t(
+            "guideBody",
+            "No toolbar icon—click inside a note and press {findKey} to find or {replaceKey} to replace.",
+        ),
+        confirm: t("guideConfirm", "Got it"),
     };
 }
 
@@ -90,8 +110,13 @@ export default class SiYuanInPageFindPlugin extends Plugin {
     private onDestroyProtyle: ((e: CustomEvent<{ protyle: IProtyle }>) => void) | null = null;
     private onWsMain: ((e: CustomEvent<{ cmd?: string }>) => void) | null = null;
     private highlightRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+    private guideModal: InstallGuideModal | null = null;
+    private guideChecked = false;
+    private unloaded = false;
 
     onload(): void {
+        this.unloaded = false;
+        this.guideChecked = false;
         this.controller = new FindController({
             post: kernelPost,
             getFile: kernelGetFile,
@@ -185,7 +210,14 @@ export default class SiYuanInPageFindPlugin extends Plugin {
         this.eventBus.on("ws-main", this.onWsMain);
     }
 
+    onLayoutReady(): void {
+        void this.maybeShowInstallGuide();
+    }
+
     onunload(): void {
+        this.unloaded = true;
+        this.guideModal?.dispose();
+        this.guideModal = null;
         this.clearRefreshTimer();
         if (this.keydownHandler) {
             window.removeEventListener("keydown", this.keydownHandler, true);
@@ -211,7 +243,40 @@ export default class SiYuanInPageFindPlugin extends Plugin {
         this.lastProtyle = null;
     }
 
+    private async maybeShowInstallGuide(): Promise<void> {
+        if (this.guideChecked || this.unloaded) {
+            return;
+        }
+        this.guideChecked = true;
+        let saved: unknown = null;
+        try {
+            saved = await this.loadData(INSTALL_GUIDE_STORAGE);
+        } catch {
+            saved = null;
+        }
+        if (this.unloaded || !shouldShowInstallGuide(saved)) {
+            return;
+        }
+        const labels = buildInstallGuideLabels((this.i18n || {}) as Record<string, string>);
+        const modal = new InstallGuideModal(
+            labels,
+            IS_MAC,
+            async () => {
+                await this.saveData(INSTALL_GUIDE_STORAGE, { guideVersion: INSTALL_GUIDE_VERSION });
+                if (this.guideModal === modal) {
+                    this.guideModal = null;
+                }
+            },
+            Dialog,
+        );
+        this.guideModal = modal;
+        modal.show();
+    }
+
     private handleGlobalKeydown(e: KeyboardEvent): void {
+        if (this.guideModal?.isOpen()) {
+            return;
+        }
         const target = e.target as HTMLElement | null;
         if (target?.closest?.(".b3-dialog, .pdf__outer, .b3-menu, webview")) {
             return;
@@ -219,11 +284,13 @@ export default class SiYuanInPageFindPlugin extends Plugin {
 
         const primaryMod = IS_MAC ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
         const key = e.key.toLowerCase();
+        const isKeyF = key === "f" || e.code === "KeyF";
+        const isKeyH = key === "h" || e.code === "KeyH";
 
-        const isFindHotkey = primaryMod && !e.altKey && !e.shiftKey && key === "f";
+        const isFindHotkey = primaryMod && !e.altKey && !e.shiftKey && isKeyF;
         const isReplaceHotkey = IS_MAC
-            ? (e.metaKey && e.altKey && !e.ctrlKey && !e.shiftKey && key === "f")
-            : (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && key === "h");
+            ? (e.metaKey && e.altKey && !e.ctrlKey && !e.shiftKey && isKeyF)
+            : (e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && isKeyH);
 
         if (!isFindHotkey && !isReplaceHotkey) {
             return;

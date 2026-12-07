@@ -38,7 +38,7 @@ Built to fix the three biggest frustrations with existing in-page search plugins
 | Replace All | `Enter` | `Enter` | While replace input is focused |
 | Close Find Bar | `Esc` | `Esc` | Clears highlights and restores editor focus |
 
-> Also registers customizable **In-Page Find** and **In-Page Find & Replace** commands under SiYuan Settings → Keymap → Plugins.
+> There is no toolbar icon by design—click inside a note and press `⌘ F` / `Ctrl + F` directly (a short quick-start prompt also appears on first launch). Also registers customizable **In-Page Find** and **In-Page Find & Replace** commands under SiYuan Settings → Keymap → Plugins.
 
 ---
 

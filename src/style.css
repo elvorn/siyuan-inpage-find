@@ -337,3 +337,35 @@ html[data-theme-mode="dark"] ::highlight(linear-find-current) {
     border-radius: 4px;
     background-color: rgba(94, 106, 210, 0.08);
 }
+
+/* First-launch install guide dialog */
+.lf-guide__content {
+    padding: 16px 20px 10px;
+}
+
+.lf-guide__text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--b3-theme-on-background, #111318);
+}
+
+.lf-guide__kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 0 2px;
+    border-radius: 4px;
+    border: 1px solid var(--b3-border-color, rgba(15, 23, 42, 0.16));
+    background: var(--b3-theme-surface, rgba(15, 23, 42, 0.05));
+    font-family: var(--b3-font-family-code, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    vertical-align: baseline;
+}
+
+.lf-guide__action {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 20px 16px;
+}
